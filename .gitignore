@@ -1,0 +1,11 @@
+build/
+build-*/
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/managed_components/
+*.o
+.vscode/*
+!.vscode/launch.json
+coverage/
+.superpowers/
