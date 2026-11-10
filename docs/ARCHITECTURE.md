@@ -11,7 +11,7 @@ Dependencies point **down only**. `lib/` and `drivers/` include no ESP-IDF heade
 | `app/` (ESP-IDF allowed) | `state_machine` (pure table plus action dispatch), tasks, `config` (mutex-protected), watchdog setup, boot logging |
 | `drivers/` (HAL only) | `mpu6050`, `ili9341` (minimal), `button` (debounce, short and long press), `buzzer` (patterns), `led` |
 | `lib/` (pure C, no HAL) | `ring_buffer`, `cli`, `fall_detect`, `flash_log` (storage through an injected `hal_flash`), `crc16` |
-| `hal/` (headers) | `hal_gpio`, `hal_i2c`, `hal_spi`, `hal_uart`, `hal_time`, `hal_flash` |
+| `hal_if/` (headers) | `hal_gpio`, `hal_i2c`, `hal_spi`, `hal_uart`, `hal_time`, `hal_flash` |
 | `port_esp32/` | HAL on ESP-IDF: `i2c_master`, `spi_master`, `gpio`, `uart`, `ledc`, `esp_timer`, `esp_partition` |
 | `tests/mocks/` | HAL mocks for host tests |
 
@@ -134,4 +134,5 @@ The firmware prints state changes and dump lines in a fixed, grep-friendly forma
 | 2026-11-02 | Write **own drivers** (no Arduino/third-party sensor libs) | That is the skill being shown |
 | 2026-11-04 | Firmware in **C11**, tests with **Unity** | Embedded industry standard, MISRA-style C |
 | 2026-11-04 | HALs are const structs of function pointers | one injection style for all buses; mocks are plain structs |
+| 2026-11-10 | HAL interface component is named hal_if | ESP-IDF ships a component named hal; a project component with the same name would override it |
 | later | Renode / STM32 port | Possible extension, not in the current scope |
