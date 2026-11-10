@@ -44,3 +44,4 @@ endfunction()
 
 add_unit_test(test_smoke test_smoke.c)
 add_unit_test(test_ring_buffer test_ring_buffer.c ${LIB_DIR}/ring_buffer.c)
+add_unit_test(test_hal_headers test_hal_headers.c)
