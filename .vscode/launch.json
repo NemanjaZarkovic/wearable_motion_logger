@@ -8,7 +8,7 @@
       "program": "${workspaceFolder}/firmware/build/wearable_motion_logger.elf",
       "cwd": "${workspaceFolder}/firmware",
       "MIMode": "gdb",
-      "miDebuggerPath": "${env:USERPROFILE}/.espressif/tools/xtensa-esp-elf-gdb/<VERSION>/xtensa-esp-elf-gdb/bin/xtensa-esp32-elf-gdb.exe",
+      "miDebuggerPath": "<FILL IN: full path printed by 'where xtensa-esp32-elf-gdb' in an ESP-IDF terminal>",
       "miDebuggerServerAddress": "localhost:3333",
       "stopAtEntry": false,
       "setupCommands": [

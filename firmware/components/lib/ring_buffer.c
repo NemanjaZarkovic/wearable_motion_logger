@@ -1,5 +1,6 @@
 #include "ring_buffer.h"
 
+#include <stdatomic.h>
 #include <stddef.h>
 
 #define RB_MIN_SIZE 2u
@@ -30,11 +31,16 @@ rb_status_t ring_buffer_push(ring_buffer_t *rb, uint8_t byte)
 
     if ((rb != NULL) && (rb->storage != NULL)) {
         const uint32_t head = rb->head;
-        if ((head - rb->tail) > rb->mask) {
+        const uint32_t tail = rb->tail;
+        /* Acquire: the consumer's read of the slot happened before its tail store. */
+        atomic_thread_fence(memory_order_acquire);
+        if ((head - tail) > rb->mask) {
             rb->dropped++;
             status = RB_ERR_FULL;
         } else {
             rb->storage[head & rb->mask] = byte;
+            /* Release: the slot write must be visible before head is published. */
+            atomic_thread_fence(memory_order_release);
             rb->head = head + 1u;
             status = RB_OK;
         }
@@ -48,10 +54,15 @@ rb_status_t ring_buffer_pop(ring_buffer_t *rb, uint8_t *byte)
 
     if ((rb != NULL) && (rb->storage != NULL) && (byte != NULL)) {
         const uint32_t tail = rb->tail;
-        if (rb->head == tail) {
+        const uint32_t head = rb->head;
+        /* Acquire: head was published after the slot write; read the slot only after it. */
+        atomic_thread_fence(memory_order_acquire);
+        if (head == tail) {
             status = RB_ERR_EMPTY;
         } else {
             *byte = rb->storage[tail & rb->mask];
+            /* Release: finish reading the slot before handing it back via tail. */
+            atomic_thread_fence(memory_order_release);
             rb->tail = tail + 1u;
             status = RB_OK;
         }

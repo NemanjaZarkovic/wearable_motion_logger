@@ -47,7 +47,7 @@ Avoid strapping pins (0, 2, 12, 15) for inputs. GPIO 34–39 are input-only and 
    elf = "../firmware/build/wearable_motion_logger.elf"
    gdbServerPort = 3333
    ```
-4. Build with `idf.py build`, then open `diagram.json` and run **Wokwi: Start Simulator**.
+4. Build with `idf.py build`, then open `diagram.json`, run **Wokwi: Select Config File** and pick `wokwi/wokwi.toml` (the toml is not in the workspace root), then run **Wokwi: Start Simulator**.
 5. GDB: VS Code `launch.json` with `cppdbg`, `miDebuggerPath` = the xtensa-esp32-elf-gdb from ESP-IDF, `miDebuggerServerAddress` = `localhost:3333`.
 
 Installed versions (host tools):

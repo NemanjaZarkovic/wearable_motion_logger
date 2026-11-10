@@ -114,6 +114,23 @@ static void test_indices_wrap_past_uint32_max(void)
     TEST_ASSERT_EQUAL_UINT32(0u, ring_buffer_count(&rb));
 }
 
+static void test_full_and_empty_across_uint32_wrap(void)
+{
+    uint8_t out = 0u;
+    uint8_t i;
+    rb.head = UINT32_MAX - RB_TEST_WRAP_OFFSET;
+    rb.tail = UINT32_MAX - RB_TEST_WRAP_OFFSET;
+    for (i = 0u; i < RB_TEST_SIZE; i++) {
+        TEST_ASSERT_EQUAL(RB_OK, ring_buffer_push(&rb, (uint8_t)(i + 1u)));
+    }
+    TEST_ASSERT_EQUAL(RB_ERR_FULL, ring_buffer_push(&rb, RB_TEST_UNTOUCHED));
+    for (i = 0u; i < RB_TEST_SIZE; i++) {
+        TEST_ASSERT_EQUAL(RB_OK, ring_buffer_pop(&rb, &out));
+        TEST_ASSERT_EQUAL_UINT8((uint8_t)(i + 1u), out);
+    }
+    TEST_ASSERT_EQUAL(RB_ERR_EMPTY, ring_buffer_pop(&rb, &out));
+}
+
 static void test_null_args_on_push_pop(void)
 {
     uint8_t out = 0u;
@@ -165,6 +182,7 @@ int main(void)
     RUN_TEST(test_wrap_around);
     RUN_TEST(test_pop_empty_leaves_output_untouched);
     RUN_TEST(test_indices_wrap_past_uint32_max);
+    RUN_TEST(test_full_and_empty_across_uint32_wrap);
     RUN_TEST(test_null_args_on_push_pop);
     RUN_TEST(test_push_pop_after_failed_init_are_rejected);
     return UNITY_END();

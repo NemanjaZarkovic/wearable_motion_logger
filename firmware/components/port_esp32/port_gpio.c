@@ -99,6 +99,11 @@ static hal_status_t gpio_port_attach_isr(uint8_t pin, hal_gpio_edge_t edge, hal_
     }
     if (err == ESP_OK) {
         err = gpio_intr_enable((gpio_num_t)pin);
+        if (err != ESP_OK) {
+            /* Roll back the handler; the original error is what we report, so the
+             * result of the removal is deliberately ignored. */
+            (void)gpio_isr_handler_remove((gpio_num_t)pin);
+        }
     }
     return port_map_err(err);
 }

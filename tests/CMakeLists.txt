@@ -11,9 +11,6 @@ set(LIB_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../firmware/components/lib)
 set(DRIVERS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../firmware/components/drivers)
 set(HAL_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../firmware/components/hal_if)
 
-# CMake 4.x dropped compatibility with cmake_minimum_required < 3.5 (used by Unity).
-set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
-
 include(FetchContent)
 FetchContent_Declare(
     Unity

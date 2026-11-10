@@ -29,7 +29,7 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done and verified
 ### M0: Toolchain and repo skeleton
 - [ ] Toolchain, `git init` + repo skeleton, `.clang-format`
 - [ ] Blink and UART in Wokwi, GDB breakpoint
-- [x] First host test, CI `host-tests` job (job file added; not yet run on GitHub)
+- [~] First host test, CI `host-tests` job (job file exists; not yet run on GitHub)
 - [x] Docs updated to the design spec
 - **Done when:** blink seen in Wokwi, CI green
 

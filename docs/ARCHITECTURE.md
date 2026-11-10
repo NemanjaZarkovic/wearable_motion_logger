@@ -133,6 +133,6 @@ The firmware prints state changes and dump lines in a fixed, grep-friendly forma
 | 2026-11-02 | MCU: **ESP32**, not STM32 | Wokwi's STM32 support is limited (mainly Nucleo-C031C6, 12 KB RAM, fewer peripherals). Recruiters value drivers and architecture more than the chip |
 | 2026-11-02 | Write **own drivers** (no Arduino/third-party sensor libs) | That is the skill being shown |
 | 2026-11-04 | Firmware in **C11**, tests with **Unity** | Embedded industry standard, MISRA-style C |
-| 2026-11-04 | HALs are const structs of function pointers | one injection style for all buses; mocks are plain structs |
+| 2026-11-04 | every HAL is a struct of function pointers exposed through a `const` pointer (the flash HAL fills `sector_count` at init) | one injection style for all buses; mocks are plain structs |
 | 2026-11-10 | HAL interface component is named hal_if | ESP-IDF ships a component named hal; a project component with the same name would override it |
 | later | Renode / STM32 port | Possible extension, not in the current scope |

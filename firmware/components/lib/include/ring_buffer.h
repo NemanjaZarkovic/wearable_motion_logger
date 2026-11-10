@@ -6,13 +6,14 @@
  *
  * Ownership rule: `head` is written only by the producer (ring_buffer_push),
  * `tail` is written only by the consumer (ring_buffer_pop). Each side only
- * reads the other's index, so no lock is needed as long as there is exactly
- * one producer context and one consumer context (e.g. UART ISR and a task).
+ * reads the other's index, so no lock is needed. Supported model: exactly one
+ * producer context (task or ISR) and exactly one consumer context.
  *
- * Dual-core note: on the dual-core ESP32, using the buffer from tasks on
- * different cores additionally requires a memory barrier between the data
- * access and the index update. The CLI keeps producer and consumer in the
- * same task context, so no barrier is needed there.
+ * Memory ordering: push issues a release fence between the slot write and the
+ * head store, pop issues an acquire fence after reading head and a release
+ * fence between the slot read and the tail store (C11 <stdatomic.h>). This
+ * makes the buffer valid for producer/consumer on one core (task vs ISR) and
+ * across the two cores of the ESP32.
  *
  * Overflow policy: a push on a full buffer REJECTS the new byte (old data is
  * kept) and increments `dropped`.
