@@ -37,7 +37,11 @@ typedef struct {
  * @param rb      buffer object to initialise
  * @param storage backing array, at least `size` bytes
  * @param size    capacity in bytes; must be a power of two and >= 2
- * @return RB_OK, or RB_ERR_PARAM if rb/storage is NULL or size is invalid
+ * @return RB_OK, or RB_ERR_PARAM if rb/storage is NULL or size is invalid.
+ *         On RB_ERR_PARAM with a non-NULL rb, the buffer is left in a rejected
+ *         state (storage NULL, indices 0): push/pop return RB_ERR_PARAM and
+ *         count/free return 0. Using a struct that was never passed to init and
+ *         is not zeroed is still undefined behaviour.
  */
 rb_status_t ring_buffer_init(ring_buffer_t *rb, uint8_t *storage, uint32_t size);
 
@@ -46,7 +50,7 @@ rb_status_t ring_buffer_init(ring_buffer_t *rb, uint8_t *storage, uint32_t size)
  * @param rb   initialised buffer
  * @param byte value to store
  * @return RB_OK; RB_ERR_FULL if full (byte rejected, `dropped` incremented);
- *         RB_ERR_PARAM if rb is NULL
+ *         RB_ERR_PARAM if rb is NULL or the buffer is not successfully initialised
  */
 rb_status_t ring_buffer_push(ring_buffer_t *rb, uint8_t byte);
 
@@ -54,21 +58,22 @@ rb_status_t ring_buffer_push(ring_buffer_t *rb, uint8_t byte);
  * Remove the oldest byte. Consumer side only.
  * @param rb   initialised buffer
  * @param byte output; left untouched unless RB_OK is returned
- * @return RB_OK; RB_ERR_EMPTY if empty; RB_ERR_PARAM if rb or byte is NULL
+ * @return RB_OK; RB_ERR_EMPTY if empty; RB_ERR_PARAM if rb or byte is NULL or the
+ *         buffer is not successfully initialised
  */
 rb_status_t ring_buffer_pop(ring_buffer_t *rb, uint8_t *byte);
 
 /**
  * Number of bytes currently stored.
  * @param rb buffer
- * @return byte count; 0 if rb is NULL
+ * @return byte count; 0 if rb is NULL or not initialised
  */
 uint32_t ring_buffer_count(const ring_buffer_t *rb);
 
 /**
  * Number of bytes that can still be pushed.
  * @param rb buffer
- * @return free space; 0 if rb is NULL
+ * @return free space; 0 if rb is NULL or not initialised
  */
 uint32_t ring_buffer_free(const ring_buffer_t *rb);
 

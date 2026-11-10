@@ -122,6 +122,39 @@ static void test_null_args_on_push_pop(void)
     TEST_ASSERT_EQUAL(RB_ERR_PARAM, ring_buffer_pop(&rb, NULL));
 }
 
+static void test_push_pop_after_failed_init_are_rejected(void)
+{
+    ring_buffer_t zeroed = {0};
+    uint8_t out = RB_TEST_UNTOUCHED;
+    uint8_t i;
+
+    /* Zeroed struct, failed init. */
+    TEST_ASSERT_EQUAL(RB_ERR_PARAM, ring_buffer_init(&zeroed, NULL, RB_TEST_SIZE));
+    TEST_ASSERT_EQUAL(RB_ERR_PARAM, ring_buffer_push(&zeroed, 1u));
+    TEST_ASSERT_EQUAL(RB_ERR_PARAM, ring_buffer_pop(&zeroed, &out));
+    TEST_ASSERT_EQUAL_UINT8(RB_TEST_UNTOUCHED, out);
+    TEST_ASSERT_EQUAL_UINT32(0u, ring_buffer_count(&zeroed));
+    TEST_ASSERT_EQUAL_UINT32(0u, ring_buffer_free(&zeroed));
+
+    /* Previously valid buffer, then failed re-init. */
+    for (i = 0u; i < 3u; i++) {
+        storage[i] = 0u;
+        TEST_ASSERT_EQUAL(RB_OK, ring_buffer_push(&rb, (uint8_t)(i + 1u)));
+    }
+    TEST_ASSERT_EQUAL(RB_ERR_PARAM, ring_buffer_init(&rb, storage, RB_TEST_SIZE_ODD));
+    for (i = 0u; i < RB_TEST_SIZE; i++) {
+        storage[i] = RB_TEST_UNTOUCHED;
+    }
+    TEST_ASSERT_EQUAL(RB_ERR_PARAM, ring_buffer_push(&rb, 1u));
+    TEST_ASSERT_EQUAL(RB_ERR_PARAM, ring_buffer_pop(&rb, &out));
+    TEST_ASSERT_EQUAL_UINT8(RB_TEST_UNTOUCHED, out);
+    TEST_ASSERT_EQUAL_UINT32(0u, ring_buffer_count(&rb));
+    TEST_ASSERT_EQUAL_UINT32(0u, ring_buffer_free(&rb));
+    for (i = 0u; i < RB_TEST_SIZE; i++) {
+        TEST_ASSERT_EQUAL_UINT8(RB_TEST_UNTOUCHED, storage[i]);
+    }
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -133,5 +166,6 @@ int main(void)
     RUN_TEST(test_pop_empty_leaves_output_untouched);
     RUN_TEST(test_indices_wrap_past_uint32_max);
     RUN_TEST(test_null_args_on_push_pop);
+    RUN_TEST(test_push_pop_after_failed_init_are_rejected);
     return UNITY_END();
 }
