@@ -50,6 +50,15 @@ Avoid strapping pins (0, 2, 12, 15) for inputs. GPIO 34–39 are input-only and 
 4. Build with `idf.py build`, then open `diagram.json` and run **Wokwi: Start Simulator**.
 5. GDB: VS Code `launch.json` with `cppdbg`, `miDebuggerPath` = the xtensa-esp32-elf-gdb from ESP-IDF, `miDebuggerServerAddress` = `localhost:3333`.
 
+Installed versions (host tools):
+
+- gcc 16.2.0 (MSYS2 UCRT64)
+- cmake 4.4.5
+- ninja 1.13.2
+- clang-format 23.1.5
+- ESP-IDF: to be recorded when installed
+- Wokwi extension: to be recorded when installed
+
 Known Wokwi quirks:
 - The simulation runs only while the Wokwi tab is visible in VS Code.
 - An internet connection is needed (an offline license exists).
