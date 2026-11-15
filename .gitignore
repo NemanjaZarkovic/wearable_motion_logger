@@ -10,6 +10,3 @@ firmware/managed_components/
 coverage/
 .superpowers/
 
-# Personal, local-only docs (never commit)
-docs/CONTEXT.md
-docs/cv/
