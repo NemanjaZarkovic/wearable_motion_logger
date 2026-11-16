@@ -17,7 +17,7 @@ A simulated (Wokwi) ESP32 firmware project, complex enough to show on a CV for E
 
 ## Scope
 
-**In scope:** everything in the milestones below, as specified in `docs/superpowers/specs/2026-11-04-wearable-motion-logger-design.md` (the binding design spec).
+**In scope:** everything in the milestones below.
 **Out of scope:** BLE, Wi-Fi, OTA, real light/deep sleep, the MPU6050 FIFO and INT pin, Renode, STM32 port.
 
 Estimated effort: **3-4 weeks** next to the MSc and the job.

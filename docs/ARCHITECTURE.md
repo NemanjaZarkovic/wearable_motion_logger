@@ -1,7 +1,5 @@
 # Architecture
 
-The binding source is `docs/superpowers/specs/2026-11-04-wearable-motion-logger-design.md`. This document mirrors its layers, tasks, state machine and testing sections.
-
 ## Layers
 
 Dependencies point **down only**. `lib/` and `drivers/` include no ESP-IDF headers and are host-tested.

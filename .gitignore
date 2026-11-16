@@ -8,5 +8,3 @@ firmware/managed_components/
 .vscode/*
 !.vscode/launch.json
 coverage/
-.superpowers/
-
