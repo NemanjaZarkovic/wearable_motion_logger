@@ -9,7 +9,7 @@ A simulated (Wokwi) ESP32 firmware project, complex enough to show on a CV for E
 | C / embedded systems | Whole firmware in C11 on FreeRTOS |
 | I²C | Custom MPU6050 driver (register-level via HAL) |
 | SPI | Custom minimal ILI9341 display driver |
-| UART | Interrupt/driver-based CLI with ring buffer and command parser |
+| UART | Interrupt/driver-based CLI with an incremental command parser |
 | Microcontrollers, interrupts, timers, PWM | Button ISR with debounce, LEDC PWM buzzer, periodic sampling |
 | RTOS | Tasks, queues, notifications, mutex |
 | Testing & debugging | Host unit tests (Unity + HAL mocks), GDB in Wokwi, logic analyzer traces |
@@ -29,14 +29,13 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done and verified
 ### M0: Toolchain and repo skeleton
 - [x] Toolchain, `git init` + repo skeleton, `.clang-format`
 - [~] Blink and UART in Wokwi (done), GDB breakpoint (not tried yet)
-- [~] First host test, CI `host-tests` job (job file exists; not yet run on GitHub)
+- [x] First host test, CI `host-tests` job
 - [x] Docs updated to the design spec
 - **Done when:** blink seen in Wokwi, CI green
 
-### M1: HAL and ring buffer
-- [x] HAL headers including `hal_flash`, `port_esp32`, `ring_buffer` + tests
+### M1: HAL
+- [x] HAL headers including `hal_flash`, `port_esp32` + tests
   - [x] HAL headers + host compile test (`test_hal_headers`)
-  - [x] `ring_buffer` + tests
   - [x] `port_esp32` (builds with ESP-IDF v5.5.6; GPIO, UART and the `evlog` lookup run in Wokwi, I²C and SPI transfers are first used in M3 and M8)
 - **Done when:** tests pass
 
@@ -78,5 +77,5 @@ The firmware builds warning-free and all host tests pass in CI. Nemanja can run 
 
 ## Current status
 
-- **M2 in progress.** M1 is done; M0 still needs a GDB breakpoint and a green CI run.
+- **M2 in progress.** M1 is done; M0 still needs a GDB breakpoint.
 - Next: run the CLI in Wokwi, then M3 (MPU6050 driver).

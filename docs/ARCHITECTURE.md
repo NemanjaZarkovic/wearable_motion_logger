@@ -8,7 +8,7 @@ Dependencies point **down only**. `lib/` and `drivers/` include no ESP-IDF heade
 |---|---|
 | `app/` (ESP-IDF allowed) | `state_machine` (pure table plus action dispatch), tasks, `config` (mutex-protected), watchdog setup, boot logging |
 | `drivers/` (HAL only) | `mpu6050`, `ili9341` (minimal), `button` (debounce, short and long press), `buzzer` (patterns), `led` |
-| `lib/` (pure C, no HAL) | `ring_buffer`, `cli`, `fall_detect`, `flash_log` (storage through an injected `hal_flash`), `crc16` |
+| `lib/` (pure C, no HAL) | `cli`, `fall_detect`, `flash_log` (storage through an injected `hal_flash`), `crc16` |
 | `hal_if/` (headers) | `hal_gpio`, `hal_i2c`, `hal_spi`, `hal_uart`, `hal_time`, `hal_flash` |
 | `port_esp32/` | HAL on ESP-IDF: `i2c_master`, `spi_master`, `gpio`, `uart`, `ledc`, `esp_timer`, `esp_partition` |
 | `tests/mocks/` | HAL mocks for host tests |
@@ -80,10 +80,10 @@ SLEEP ◄── EVT_INACTIVITY (from IDLE or ACTIVE); short or long → IDLE
 | `sensor_task` | `vTaskDelayUntil` 10 ms | 5 | 3 KB | burst-read MPU6050 (regs 0x3B-0x48), compute \|a\|, run `fall_detect`, post `EVT_FALL`, `EVT_MOTION` and `EVT_SENSOR_FAULT` |
 | `app_task` | blocks on `event_queue` | 4 | 4 KB | state machine, sole owner of `flash_log`, posts to `ui_queue`, serves log requests |
 | `ui_task` | blocks on `ui_queue` | 2 | 3 KB | display, buzzer, LED |
-| `cli_task` | UART driver event → ring buffer | 2 | 4 KB | assembles lines (`\r`, `\n` or `;`), runs commands |
+| `cli_task` | blocking `hal_uart` read | 2 | 4 KB | assembles lines (`\r`, `\n` or `;`), runs commands |
 
 - The button GPIO ISR only calls `xTimerStartFromISR` on a 10 ms auto-reload "button poll" software timer. The timer callback calls the driver's pure `button_poll(now_ms, level)`, which does the debounce (30 ms) and the short/long decision and is tested with fake time. It posts `EVT_BUTTON_SHORT`/`EVT_BUTTON_LONG` to `event_queue` and stops the timer once the button is released and stable.
-- UART is handled by the ESP-IDF UART driver, with its event queue feeding the ring buffer.
+- UART is handled by the ESP-IDF UART driver, whose ISR fills its own RX buffer; `cli_task` blocks on it and parses byte by byte.
 - Shared config (thresholds, timeout) is one struct behind a mutex. The CLI writes it, and `sensor_task` and `app_task` take a copy once per cycle.
 - `log dump` and `log clear` from the CLI are requests to `app_task` over `event_queue`, so only one task ever touches the flash. `app_task` prints dump records directly to the console. ESP-IDF's console output is thread-safe.
 
