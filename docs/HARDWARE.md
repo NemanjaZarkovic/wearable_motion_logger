@@ -56,7 +56,7 @@ Installed versions (host tools):
 - cmake 4.4.5
 - ninja 1.13.2
 - clang-format 23.1.5
-- ESP-IDF: to be recorded when installed
+- ESP-IDF v5.5.6 (built with cmake 3.30.5)
 - Wokwi extension: to be recorded when installed
 
 Known Wokwi quirks:

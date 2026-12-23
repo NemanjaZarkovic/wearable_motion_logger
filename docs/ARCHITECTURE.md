@@ -105,8 +105,8 @@ Prompt `> `. Commands:
 | `help` | list commands |
 | `status` | state, uptime, sensor errors, log record count |
 | `imu` | one reading: ax ay az [g], gx gy gz [°/s], temp |
-| `set thr <g>` | impact threshold, e.g. `set thr 2.5` (range-checked) |
-| `set timeout <s>` | inactivity timeout before SLEEP |
+| `set thr <g>` | impact threshold, 1.5 to 8 g, e.g. `set thr 2.5` |
+| `set timeout <s>` | inactivity timeout before SLEEP, 10 to 3600 s |
 | `log dump` / `log clear` | print / clear the event log |
 | `fault hang` | block `sensor_task` forever (watchdog demo) |
 | `reboot` | `esp_restart()` |

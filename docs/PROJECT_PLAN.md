@@ -27,21 +27,21 @@ Estimated effort: **3-4 weeks** next to the MSc and the job.
 Status legend: `[ ]` todo · `[~]` in progress · `[x]` done and verified
 
 ### M0: Toolchain and repo skeleton
-- [ ] Toolchain, `git init` + repo skeleton, `.clang-format`
-- [ ] Blink and UART in Wokwi, GDB breakpoint
+- [x] Toolchain, `git init` + repo skeleton, `.clang-format`
+- [~] Blink and UART in Wokwi (done), GDB breakpoint (not tried yet)
 - [~] First host test, CI `host-tests` job (job file exists; not yet run on GitHub)
 - [x] Docs updated to the design spec
 - **Done when:** blink seen in Wokwi, CI green
 
 ### M1: HAL and ring buffer
-- [~] HAL headers including `hal_flash`, `port_esp32`, `ring_buffer` + tests
+- [x] HAL headers including `hal_flash`, `port_esp32`, `ring_buffer` + tests
   - [x] HAL headers + host compile test (`test_hal_headers`)
   - [x] `ring_buffer` + tests
-  - [ ] `port_esp32` (code written; `idf.py build` + Wokwi run pending owner)
+  - [x] `port_esp32` (builds with ESP-IDF v5.5.6; GPIO, UART and the `evlog` lookup run in Wokwi, I²C and SPI transfers are first used in M3 and M8)
 - **Done when:** tests pass
 
 ### M2: UART CLI
-- [ ] UART CLI (`help`, `status`, `set`, `reboot`) + tests
+- [~] UART CLI (`help`, `status`, `set`, `reboot`) + tests (host tests and firmware build pass; Wokwi run pending)
 - **Done when:** commands work in Wokwi
 
 ### M3: MPU6050 driver
@@ -78,5 +78,5 @@ The firmware builds warning-free and all host tests pass in CI. Nemanja can run 
 
 ## Current status
 
-- **M0 in progress.** Design spec approved 2026-11-04.
-- Next: M2 (UART CLI); M0 Wokwi/GDB checks pending owner (also `idf.py build` of the M1 port layer).
+- **M2 in progress.** M1 is done; M0 still needs a GDB breakpoint and a green CI run.
+- Next: run the CLI in Wokwi, then M3 (MPU6050 driver).
