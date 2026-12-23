@@ -1,13 +1,13 @@
 /*
- * Firmware skeleton: blinks the status LED through hal_gpio and prints a tick counter on UART0.
+ * Firmware entry point: initialises the port, starts the CLI and blinks the status LED.
  */
 #include <stdbool.h>
-#include <stdint.h>
 #include <stdio.h>
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
+#include "cli_task.h"
 #include "port_esp32.h"
 
 #define PIN_STATUS_LED 26U /* docs/HARDWARE.md: status LED via 220 ohm */
@@ -15,7 +15,6 @@
 
 void app_main(void)
 {
-    uint32_t tick = 0U;
     bool led_on = false;
 
     printf("[BOOT] wearable-motion-logger\n");
@@ -34,6 +33,11 @@ void app_main(void)
         return;
     }
 
+    if (!cli_task_start()) {
+        printf("[ERROR] cli task start failed\n");
+        return;
+    }
+
     for (;;) {
         led_on = !led_on;
         status = gpio->write(PIN_STATUS_LED, led_on);
@@ -41,8 +45,6 @@ void app_main(void)
             printf("[ERROR] led write failed: %d\n", (int)status);
             return;
         }
-        printf("[BOOT] tick=%lu led=%u\n", (unsigned long)tick, led_on ? 1U : 0U);
-        tick++;
         vTaskDelay(pdMS_TO_TICKS(BLINK_PERIOD_MS));
     }
 }
