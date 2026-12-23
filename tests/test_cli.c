@@ -45,6 +45,7 @@ static void test_every_terminator_ends_a_line(void)
     TEST_ASSERT_EQUAL_INT(CLI_NONE, feed("\n")); /* the LF of a CRLF is an empty line */
     TEST_ASSERT_EQUAL_INT(CLI_STATUS, feed("status\n"));
     TEST_ASSERT_EQUAL_INT(CLI_REBOOT, feed("reboot;"));
+    TEST_ASSERT_EQUAL_INT(CLI_IMU, feed("imu;"));
 }
 
 static void test_surrounding_spaces_are_ignored(void)

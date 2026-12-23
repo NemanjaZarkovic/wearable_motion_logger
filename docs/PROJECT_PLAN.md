@@ -44,7 +44,7 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done and verified
 - **Done when:** commands work in Wokwi
 
 ### M3: MPU6050 driver
-- [ ] MPU6050 driver + tests, `sensor_task` at 100 Hz, `imu` command
+- [~] MPU6050 driver + tests, `sensor_task` at 100 Hz, `imu` command (host tests and firmware build pass; Wokwi run pending)
 - **Done when:** readings change with the Wokwi sliders
 
 ### M4: Fall detection and CRC
@@ -77,5 +77,5 @@ The firmware builds warning-free and all host tests pass in CI. Nemanja can run 
 
 ## Current status
 
-- **M2 in progress.** M1 is done; M0 still needs a GDB breakpoint.
-- Next: run the CLI in Wokwi, then M3 (MPU6050 driver).
+- **M2 and M3 are written and waiting for a Wokwi run.** M1 is done; M0 still needs a GDB breakpoint.
+- Next: run the CLI and `imu` in Wokwi, then M4 (fall detection).

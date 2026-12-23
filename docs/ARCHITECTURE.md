@@ -83,6 +83,7 @@ SLEEP ◄── EVT_INACTIVITY (from IDLE or ACTIVE); short or long → IDLE
 | `cli_task` | blocking `hal_uart` read | 2 | 4 KB | assembles lines (`\r`, `\n` or `;`), runs commands |
 
 - The button GPIO ISR only calls `xTimerStartFromISR` on a 10 ms auto-reload "button poll" software timer. The timer callback calls the driver's pure `button_poll(now_ms, level)`, which does the debounce (30 ms) and the short/long decision and is tested with fake time. It posts `EVT_BUTTON_SHORT`/`EVT_BUTTON_LONG` to `event_queue` and stops the timer once the button is released and stable.
+- `sensor_task` publishes its latest sample to a one-slot queue; `imu` and `status` read it from there, so only `sensor_task` uses the I²C bus.
 - UART is handled by the ESP-IDF UART driver, whose ISR fills its own RX buffer; `cli_task` blocks on it and parses byte by byte.
 - Shared config (thresholds, timeout) is one struct behind a mutex. The CLI writes it, and `sensor_task` and `app_task` take a copy once per cycle.
 - `log dump` and `log clear` from the CLI are requests to `app_task` over `event_queue`, so only one task ever touches the flash. `app_task` prints dump records directly to the console. ESP-IDF's console output is thread-safe.
@@ -90,7 +91,7 @@ SLEEP ◄── EVT_INACTIVITY (from IDLE or ACTIVE); short or long → IDLE
 ## Error handling and robustness
 
 - Every module returns its own status enum. Nothing returns a bare `int`.
-- **Sensor faults:** `sensor_task` counts consecutive I²C errors. At 3 it posts `EVT_SENSOR_FAULT` (logged) and re-runs `mpu6050_init`. It keeps retrying with backoff and never crashes the device.
+- **Sensor faults:** `sensor_task` counts consecutive I²C errors. At 3 it posts `EVT_SENSOR_FAULT` (logged) and re-runs `mpu6050_init`. It keeps retrying once per second and never crashes the device.
 - **Task watchdog:** the ESP-IDF TWDT watches `sensor_task` and `app_task` (timeout 5 s). A hang causes a reset.
 - **Boot logging:** at startup `app_task` mounts the log and appends `LOG_BOOT(esp_reset_reason())`.
 - **Fault injection:** the CLI command `fault hang` blocks `sensor_task` forever, so the watchdog path can be shown and tested.

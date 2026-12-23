@@ -1,5 +1,5 @@
 /*
- * Firmware entry point: initialises the port, starts the CLI and blinks the status LED.
+ * Firmware entry point: initialises the port, starts the tasks and blinks the status LED.
  */
 #include <stdbool.h>
 #include <stdio.h>
@@ -9,6 +9,7 @@
 
 #include "cli_task.h"
 #include "port_esp32.h"
+#include "sensor_task.h"
 
 #define PIN_STATUS_LED 26U /* docs/HARDWARE.md: status LED via 220 ohm */
 #define BLINK_PERIOD_MS 500U
@@ -33,8 +34,8 @@ void app_main(void)
         return;
     }
 
-    if (!cli_task_start()) {
-        printf("[ERROR] cli task start failed\n");
+    if (!sensor_task_start() || !cli_task_start()) {
+        printf("[ERROR] task start failed\n");
         return;
     }
 

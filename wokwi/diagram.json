@@ -5,14 +5,19 @@
   "parts": [
     { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
     { "type": "wokwi-led", "id": "led1", "top": -90, "left": 180, "attrs": { "color": "red" } },
-    { "type": "wokwi-resistor", "id": "r1", "top": -20, "left": 150, "attrs": { "value": "220" } }
+    { "type": "wokwi-resistor", "id": "r1", "top": -20, "left": 150, "attrs": { "value": "220" } },
+    { "type": "wokwi-mpu6050", "id": "imu1", "top": 60, "left": 180, "attrs": {} }
   ],
   "connections": [
     [ "esp:TX", "$serialMonitor:RX", "", [] ],
     [ "esp:RX", "$serialMonitor:TX", "", [] ],
     [ "esp:26", "r1:1", "green", [] ],
     [ "r1:2", "led1:A", "green", [] ],
-    [ "led1:C", "esp:GND.1", "black", [] ]
+    [ "led1:C", "esp:GND.1", "black", [] ],
+    [ "imu1:VCC", "esp:3V3", "red", [] ],
+    [ "imu1:GND", "esp:GND.2", "black", [] ],
+    [ "imu1:SDA", "esp:21", "blue", [] ],
+    [ "imu1:SCL", "esp:22", "yellow", [] ]
   ],
   "dependencies": {}
 }

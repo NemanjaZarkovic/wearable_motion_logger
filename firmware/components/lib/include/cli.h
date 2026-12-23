@@ -25,6 +25,7 @@ typedef enum {
     CLI_NONE = 0, /* line not finished yet, or empty */
     CLI_HELP,
     CLI_STATUS,
+    CLI_IMU,
     CLI_SET_THR,     /* value: impact threshold in mg */
     CLI_SET_TIMEOUT, /* value: inactivity timeout in seconds */
     CLI_REBOOT,

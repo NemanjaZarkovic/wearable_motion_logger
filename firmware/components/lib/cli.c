@@ -69,6 +69,8 @@ static cli_result_t parse_line(const char *line, uint32_t *value)
         result = CLI_HELP;
     } else if (strcmp(line, "status") == 0) {
         result = CLI_STATUS;
+    } else if (strcmp(line, "imu") == 0) {
+        result = CLI_IMU;
     } else if (strcmp(line, "reboot") == 0) {
         result = CLI_REBOOT;
     } else if (thr != NULL) {

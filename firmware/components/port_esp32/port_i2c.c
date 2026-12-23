@@ -20,6 +20,7 @@
 #define PORT_I2C_MAX_WRITE 16U /* data bytes per write_reg, register byte excluded */
 #define PORT_I2C_REG_LEN 1U
 #define PORT_I2C_ADDR_MAX 0x7FU /* 7-bit addressing */
+#define PORT_I2C_ADDR_MPU6050 0x68U
 
 typedef struct {
     bool used;
@@ -114,7 +115,14 @@ hal_status_t port_i2c_init(void)
         .glitch_ignore_cnt = PORT_I2C_GLITCH_IGNORE_CNT,
         .flags.enable_internal_pullup = true,
     };
-    return port_map_err(i2c_new_master_bus(&cfg, &s_bus));
+    i2c_master_dev_handle_t dev;
+    hal_status_t status = port_map_err(i2c_new_master_bus(&cfg, &s_bus));
+
+    if (status == HAL_OK) {
+        /* Allocate the device now, so nothing is allocated after init. */
+        status = i2c_port_get_dev(PORT_I2C_ADDR_MPU6050, &dev);
+    }
+    return status;
 }
 
 const hal_i2c_t *port_esp32_i2c(void)

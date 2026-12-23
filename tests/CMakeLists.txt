@@ -28,6 +28,7 @@ function(add_unit_test name test_source)
     target_link_libraries(${name} PRIVATE unity)
     target_include_directories(${name} PRIVATE
         ${LIB_DIR}/include
+        ${DRIVERS_DIR}/include
         ${HAL_DIR}/include
         ${CMAKE_CURRENT_SOURCE_DIR}/mocks
     )
@@ -42,3 +43,4 @@ endfunction()
 add_unit_test(test_smoke test_smoke.c)
 add_unit_test(test_cli test_cli.c ${LIB_DIR}/cli.c)
 add_unit_test(test_hal_headers test_hal_headers.c)
+add_unit_test(test_mpu6050 test_mpu6050.c ${DRIVERS_DIR}/mpu6050.c)
