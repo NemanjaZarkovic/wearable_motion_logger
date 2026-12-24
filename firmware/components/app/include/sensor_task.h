@@ -21,4 +21,8 @@ bool sensor_task_start(void);
 /* Latest report; callable from any task once sensor_task_start() has returned true. */
 sensor_report_t sensor_task_latest(void);
 
+/* Impact threshold of the fall detector in mg; callable from any task. */
+void sensor_task_set_threshold(uint32_t mg);
+uint32_t sensor_task_threshold(void);
+
 #endif /* SENSOR_TASK_H */

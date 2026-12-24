@@ -21,17 +21,17 @@
 #define MG_PER_G 1000U
 #define MILLI 1000
 
-#define DEFAULT_THR_MG 2500U
 #define DEFAULT_TIMEOUT_S 60U
 
-/* Owned by cli_task until other tasks need the config; then it moves behind a mutex. */
-static uint32_t s_thr_mg = DEFAULT_THR_MG;
+/* Not used by any other task yet. */
 static uint32_t s_timeout_s = DEFAULT_TIMEOUT_S;
 
 static void print_config(void)
 {
-    printf("thr=%lu.%03lu timeout=%lu\n", (unsigned long)(s_thr_mg / MG_PER_G),
-           (unsigned long)(s_thr_mg % MG_PER_G), (unsigned long)s_timeout_s);
+    const uint32_t thr_mg = sensor_task_threshold();
+
+    printf("thr=%lu.%03lu timeout=%lu\n", (unsigned long)(thr_mg / MG_PER_G),
+           (unsigned long)(thr_mg % MG_PER_G), (unsigned long)s_timeout_s);
 }
 
 /* Prints a value given in thousandths, e.g. " ax=-0.500". */
@@ -100,7 +100,7 @@ static void run(cli_result_t result, uint32_t value)
         print_imu();
         break;
     case CLI_SET_THR:
-        s_thr_mg = value;
+        sensor_task_set_threshold(value);
         print_config();
         break;
     case CLI_SET_TIMEOUT:
