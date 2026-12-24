@@ -35,7 +35,7 @@ No physical hardware is used. All parts are Wokwi components, wired in `wokwi/di
 
 Avoid strapping pins (0, 2, 12, 15) for inputs. GPIO 34–39 are input-only and have no internal pull-ups.
 
-## Toolchain setup (Nemanja's Windows machine)
+## Toolchain setup (Windows)
 
 1. VS Code, then install the **ESP-IDF** extension (Espressif). Run its setup wizard and install the current stable ESP-IDF v5.x.
 2. Install the **Wokwi Simulator** extension and request a license (free for personal use at the time of writing; check).

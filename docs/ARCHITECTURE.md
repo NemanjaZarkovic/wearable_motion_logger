@@ -6,7 +6,7 @@ Dependencies point **down only**. `lib/` and `drivers/` include no ESP-IDF heade
 
 | Layer | Modules |
 |---|---|
-| `app/` (ESP-IDF allowed) | `state_machine` (pure table plus action dispatch), tasks, `config` (mutex-protected), watchdog setup, boot logging |
+| `app/` (ESP-IDF allowed) | `state_machine` (pure table plus action dispatch), tasks, watchdog setup, boot logging |
 | `drivers/` (HAL only) | `mpu6050`, `ili9341` (minimal), `button` (debounce, short and long press), `buzzer` (patterns), `led` |
 | `lib/` (pure C, no HAL) | `cli`, `fall_detect`, `flash_log` (storage through an injected `hal_flash`), `crc16` |
 | `hal_if/` (headers) | `hal_gpio`, `hal_i2c`, `hal_spi`, `hal_uart`, `hal_time`, `hal_flash` |
@@ -33,14 +33,14 @@ The port maps `hal_flash` onto `esp_partition_erase_range/write/read` for a 16 K
 
 ### `fall_detect`
 
-Input: one sample per call, |a| in mg (uint16), at a fixed 100 Hz. Output: `FD_NONE` or `FD_FALL` (with peak |a|). It also keeps a motion flag for the inactivity timer.
+Input: |a| in mg, one sample per call at a fixed 100 Hz. Returns `true` once per confirmed fall; the state struct then holds the peak |a|.
 
-- First-order IIR low-pass on |a| (alpha as a named constant, integer math).
-- **Free fall:** filtered |a| < `ff_thr` (default 400 mg) for at least `ff_min_ms` (80 ms).
-- **Impact:** |a| > `impact_thr` (default 2500 mg, `set thr`) within `impact_window_ms` (500 ms) after free fall ends.
-- **Stillness:** over `still_ms` (1000 ms) after the impact, the variance of |a| stays below `still_var_thr`. Only then does it report `FD_FALL`.
-- Any phase that times out resets the detector to waiting for free fall.
-- All thresholds live in a `fall_detect_cfg_t` that the app copies from the shared config. No dynamic allocation; the state is a caller-owned struct.
+- **Free fall:** |a| < 400 mg for at least 80 ms.
+- **Impact:** |a| above the threshold (default 2500 mg, `set thr`) within 500 ms after the free fall ends.
+- **Stillness:** after 500 ms to settle, the standard deviation of |a| over 1000 ms stays below 100 mg.
+- A phase that fails resets the detector to waiting for free fall.
+- There is no software filter: the MPU6050 already low-passes at 44 Hz (DLPF).
+- No dynamic allocation; the state is a caller-owned struct.
 
 ### `flash_log`
 
@@ -85,7 +85,7 @@ SLEEP ◄── EVT_INACTIVITY (from IDLE or ACTIVE); short or long → IDLE
 - The button GPIO ISR only calls `xTimerStartFromISR` on a 10 ms auto-reload "button poll" software timer. The timer callback calls the driver's pure `button_poll(now_ms, level)`, which does the debounce (30 ms) and the short/long decision and is tested with fake time. It posts `EVT_BUTTON_SHORT`/`EVT_BUTTON_LONG` to `event_queue` and stops the timer once the button is released and stable.
 - `sensor_task` publishes its latest sample to a one-slot queue; `imu` and `status` read it from there, so only `sensor_task` uses the I²C bus.
 - UART is handled by the ESP-IDF UART driver, whose ISR fills its own RX buffer; `cli_task` blocks on it and parses byte by byte.
-- Shared config (thresholds, timeout) is one struct behind a mutex. The CLI writes it, and `sensor_task` and `app_task` take a copy once per cycle.
+- Each setting belongs to the task that uses it and is a single atomic word, so no mutex is needed. The CLI changes it through that task's setter (e.g. `sensor_task_set_threshold`).
 - `log dump` and `log clear` from the CLI are requests to `app_task` over `event_queue`, so only one task ever touches the flash. `app_task` prints dump records directly to the console. ESP-IDF's console output is thread-safe.
 
 ## Error handling and robustness
@@ -121,7 +121,7 @@ The firmware prints state changes and dump lines in a fixed, grep-friendly forma
 - **Host unit tests** (Unity, CMake, gcc, `-Wall -Wextra -Werror`) for everything in `lib/` and `drivers/`, plus the state machine table. Fall sequences are synthetic arrays generated in the test code.
 - **HAL mocks** record calls (register writes, SPI bytes) and return scripted responses (e.g. a raw MPU6050 frame), so the tests assert on exact bus traffic. The flash mock enforces "write only to erased bytes (`0xFF`)".
 - **Fake time** (`hal_time_ms` mock) for debounce and timeout tests.
-- **In simulation:** Wokwi CI scenarios (`wokwi/scenarios/*.yaml`) drive the IMU, the button and the CLI and assert on serial output. Nemanja also runs Wokwi interactively, with the logic analyzer for I²C/SPI traces and GDB for stepping.
+- **In simulation:** Wokwi CI scenarios (`wokwi/scenarios/*.yaml`) drive the IMU, the button and the CLI and assert on serial output. Wokwi is also run interactively, with the logic analyzer for I²C/SPI traces and GDB for stepping.
 - **CI jobs:** `host-tests` (build, ctest, lcov report), `static-analysis` (cppcheck MISRA addon on `lib/` and `drivers/`), `firmware-and-sim` (`idf.py build` plus Wokwi scenarios, PRs and `main` only).
 
 ## Decision log
@@ -129,8 +129,8 @@ The firmware prints state changes and dump lines in a fixed, grep-friendly forma
 | Date | Decision | Why |
 |---|---|---|
 | 2026-11-02 | Simulator: **Wokwi** (VS Code extension) | No hardware. It has a logic analyzer and a GDB server, and the most mature MCU support in Wokwi is ESP32 + ESP-IDF |
-| 2026-11-02 | MCU: **ESP32**, not STM32 | Wokwi's STM32 support is limited (mainly Nucleo-C031C6, 12 KB RAM, fewer peripherals). Recruiters value drivers and architecture more than the chip |
-| 2026-11-02 | Write **own drivers** (no Arduino/third-party sensor libs) | That is the skill being shown |
+| 2026-11-02 | MCU: **ESP32**, not STM32 | Wokwi's STM32 support is limited (mainly Nucleo-C031C6, 12 KB RAM, fewer peripherals). |
+| 2026-11-02 | Write **own drivers** (no Arduino/third-party sensor libs) | Full control over registers and error handling, testable on the host through the HAL |
 | 2026-11-04 | Firmware in **C11**, tests with **Unity** | Embedded industry standard, MISRA-style C |
 | 2026-11-04 | every HAL is a struct of function pointers exposed through a `const` pointer (the flash HAL fills `sector_count` at init) | one injection style for all buses; mocks are plain structs |
 | 2026-11-10 | HAL interface component is named hal_if | ESP-IDF ships a component named hal; a project component with the same name would override it |

@@ -2,25 +2,23 @@
 
 ## Goal
 
-A simulated (Wokwi) ESP32 firmware project, complex enough to show on a CV for Embedded Software Engineer roles. It shows:
+ESP32 firmware for a wearable that detects falls and logs events, simulated in Wokwi. It covers:
 
-| Skill the job asks for | Where this project shows it |
+| Area | Implementation |
 |---|---|
 | C / embedded systems | Whole firmware in C11 on FreeRTOS |
 | I²C | Custom MPU6050 driver (register-level via HAL) |
 | SPI | Custom minimal ILI9341 display driver |
 | UART | Interrupt/driver-based CLI with an incremental command parser |
 | Microcontrollers, interrupts, timers, PWM | Button ISR with debounce, LEDC PWM buzzer, periodic sampling |
-| RTOS | Tasks, queues, notifications, mutex |
+| RTOS | Tasks, queues, timers, atomics |
 | Testing & debugging | Host unit tests (Unity + HAL mocks), GDB in Wokwi, logic analyzer traces |
-| Git / teamwork | GitHub repo, CI (GitHub Actions), clean commits, README |
+| CI | GitHub Actions: host tests, later firmware build and simulation |
 
 ## Scope
 
 **In scope:** everything in the milestones below.
 **Out of scope:** BLE, Wi-Fi, OTA, real light/deep sleep, the MPU6050 FIFO and INT pin, Renode, STM32 port.
-
-Estimated effort: **3-4 weeks** next to the MSc and the job.
 
 ## Milestones
 
@@ -40,15 +38,15 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done and verified
 - **Done when:** tests pass
 
 ### M2: UART CLI
-- [~] UART CLI (`help`, `status`, `set`, `reboot`) + tests (host tests and firmware build pass; Wokwi run pending)
+- [x] UART CLI (`help`, `status`, `set`, `reboot`) + tests
 - **Done when:** commands work in Wokwi
 
 ### M3: MPU6050 driver
-- [~] MPU6050 driver + tests, `sensor_task` at 100 Hz, `imu` command (host tests and firmware build pass; Wokwi run pending)
+- [x] MPU6050 driver + tests, `sensor_task` at 100 Hz, `imu` command
 - **Done when:** readings change with the Wokwi sliders
 
-### M4: Fall detection and CRC
-- [ ] `fall_detect` + `crc16` + tests
+### M4: Fall detection
+- [~] `fall_detect` + tests, wired into `sensor_task` (host tests and firmware build pass; Wokwi run pending)
 - **Done when:** all fall sequence tests pass
 
 ### M5: Button, buzzer, LED, state machine
@@ -56,7 +54,7 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done and verified
 - **Done when:** manual fall demo works in Wokwi
 
 ### M6: Persistent log and watchdog
-- [ ] `flash_log` + tests, partition table, log commands, TWDT, boot logging, `fault hang`
+- [ ] `flash_log` + `crc16` + tests, partition table, log commands, TWDT, boot logging, `fault hang`
 - **Done when:** log survives `reboot` in Wokwi
 
 ### M7: Full wiring and Wokwi CI
@@ -73,9 +71,9 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done and verified
 
 ## Definition of done (whole project)
 
-The firmware builds warning-free and all host tests pass in CI. Nemanja can run the full demo in Wokwi: press the button, see the state on the display, simulate a fall, then cancel it with the button or let it confirm into ALERT, then `reboot` and dump the log to show that the events survived. The README lets a recruiter understand the project in 60 seconds.
+The firmware builds warning-free and all host tests pass in CI. The full demo runs in Wokwi: press the button, see the state on the display, simulate a fall, then cancel it with the button or let it confirm into ALERT, then `reboot` and dump the log to show that the events survived.
 
 ## Current status
 
-- **M2 and M3 are written and waiting for a Wokwi run.** M1 is done; M0 still needs a GDB breakpoint.
-- Next: run the CLI and `imu` in Wokwi, then M4 (fall detection).
+- **M1, M2 and M3 are done.** M0 still needs a GDB breakpoint.
+- Next: try M4 (fall detection) in Wokwi, then M5 (button, buzzer, LED, state machine).
